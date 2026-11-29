@@ -764,8 +764,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
 
     .leaflet-radarPane-pane {
-      /* No CSS transform on the radar pane — any translate shifts rain off true lat/lng. */
-      filter: url(#radarSmoothFilter) saturate(1.2) contrast(1.05);
+      /* No CSS transform / SVG blur on the radar pane — both shift or smear rain off true lat/lng. */
       backface-visibility: hidden;
     }
 
@@ -1674,18 +1673,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 </head>
 <body>
-  <!-- Hidden SVG Filter for High-Resolution Vector-Crisp Cloud Smoothing -->
-  <svg width="0" height="0" style="position:absolute;width:0;height:0;pointer-events:none;" aria-hidden="true">
-    <defs>
-      <filter id="radarSmoothFilter" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="3.4" result="blurred" />
-        <feComponentTransfer in="blurred" result="crispCloud">
-          <feFuncA type="linear" slope="1.85" intercept="-0.14" />
-        </feComponentTransfer>
-      </filter>
-    </defs>
-  </svg>
-
   <div class="app-shell">
     <h1 class="visually-hidden">מכ״ם גשם ישראל</h1>
     <!-- Location chips only — map is full-bleed underneath -->
@@ -2171,7 +2158,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           function () {
             showToast("לא ניתן לקבל הרשאת מיקום — בחרו עיר מהרשימה למעלה.", 4500);
           },
-          { enableHighAccuracy: false, timeout: 8000 }
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
         );
       });
 
@@ -2389,6 +2376,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
       const SmoothRadarGridLayer = L.GridLayer.extend({
         createTile: function (coords, done) {
+          // Leaflet tileSize is 256 CSS px; RainViewer /512/ covers the same lat/lng bounds
+          // at 2× resolution. Draw crisp — no canvas/SVG blur (blur smears storms off true lat/lng).
           const canvas = document.createElement("canvas");
           canvas.width = 512;
           canvas.height = 512;
@@ -2405,11 +2394,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
           img.crossOrigin = "anonymous";
           img.onload = function () {
             radarTileLoads++;
-            ctx.save();
-            ctx.filter = "blur(1.6px)";
-            ctx.globalAlpha = 0.96;
+            ctx.clearRect(0, 0, 512, 512);
             ctx.drawImage(img, 0, 0, 512, 512);
-            ctx.restore();
             done(null, canvas);
           };
           img.onerror = function (err) {
