@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>מכ״ם גשם ישראל — בזמן אמת</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1220'/%3E%3Cpath d='M22 42a10 10 0 0 1 0-20 13 13 0 0 1 25-2 9 9 0 0 1 1 18H22Z' fill='%2338bdf8'/%3E%3Cpath d='M24 47l-3 8M33 47l-3 8M42 47l-3 8' stroke='%2360a5fa' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M0 0h64v64H0z' fill='%23000'/%3E%3Cpath d='M38 0L64 0v64H22z' fill='%23F5F5F0'/%3E%3C/svg%3E">
   <style>
 /* required styles */
 
@@ -672,25 +675,28 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style>
   <style>
     :root {
-      --bg-deep: #070c16;
-      --bg-glass: rgba(11, 18, 32, 0.86);
-      --bg-glass-strong: rgba(9, 15, 27, 0.94);
-      --bg-chip: rgba(30, 41, 59, 0.78);
-      --bg-chip-hover: rgba(51, 65, 85, 0.92);
-      --border-subtle: rgba(148, 163, 184, 0.18);
-      --border-bright: rgba(56, 189, 248, 0.45);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-strong: #0284c7;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --danger: #f87171;
-      --shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.55);
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-pill: 999px;
-      --font-sans: system-ui, -apple-system, "Segoe UI", Rubik, Heebo, Arial, sans-serif;
+      --bg-deep: #000000;
+      --bg-cream: #F5F5F0;
+      --bg-panel: #000000;
+      --bg-panel-soft: #0a0a0a;
+      --bg-chip: #111111;
+      --bg-chip-hover: #1a1a1a;
+      --border-subtle: rgba(245, 245, 240, 0.22);
+      --border-bright: rgba(245, 245, 240, 0.72);
+      --text-main: #F5F5F0;
+      --text-muted: rgba(245, 245, 240, 0.62);
+      --text-on-cream: #000000;
+      --accent: #F5F5F0;
+      --accent-strong: #F5F5F0;
+      --live: #F5F5F0;
+      --warn: #F5F5F0;
+      --danger: #F5F5F0;
+      --shadow-lg: none;
+      --radius-lg: 0;
+      --radius-md: 0;
+      --radius-sm: 0;
+      --font-sans: "Heebo", "IBM Plex Sans", system-ui, sans-serif;
+      --diagonal: 115deg;
     }
 
     * {
@@ -710,7 +716,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
       user-select: none;
     }
 
-    /* Layout Container */
     .app-shell {
       position: relative;
       width: 100%;
@@ -719,7 +724,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
       flex-direction: column;
     }
 
-    /* Views */
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .view-panel {
       position: absolute;
       inset: 0;
@@ -736,10 +752,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     #map {
       width: 100%;
       height: 100%;
-      background: #070b13;
+      background: #000;
     }
 
-    /* Keep radar tiles crisp & ultra-smooth across zoom levels */
     .leaflet-container img.leaflet-tile {
       mix-blend-mode: normal;
       image-rendering: auto;
@@ -749,135 +764,138 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
 
     .leaflet-radarPane-pane {
-      filter: url(#radarSmoothFilter) drop-shadow(0 0 6px rgba(56, 189, 248, 0.28)) saturate(1.22);
-      will-change: opacity, transform;
+      /* No CSS transform / SVG blur on the radar pane — both shift or smear rain off true lat/lng. */
+      backface-visibility: hidden;
+    }
+
+    .leaflet-radarPane-pane canvas.leaflet-tile {
+      image-rendering: auto;
+    }
+
+    .osm-dark-hebrew-tiles .leaflet-tile {
+      filter: invert(94%) hue-rotate(180deg) brightness(90%) contrast(95%) saturate(70%);
     }
 
     .leaflet-radarPane-pane .leaflet-layer {
       will-change: opacity;
     }
 
-    /* High-contrast, progressive Hebrew city & town labels on the map */
+    .hebrew-place-marker {
+      width: 1px !important;
+      height: 1px !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+    }
+
     .hebrew-place-label {
       position: absolute;
-      transform: translate(-50%, -50%);
+      left: 0;
+      top: 0;
+      transform: translate(-50%, calc(-100% - 6px));
       white-space: nowrap;
       pointer-events: auto;
       cursor: pointer;
       font-family: var(--font-sans);
-      color: #f8fafc;
+      color: var(--bg-cream);
       text-shadow:
-        0 1px 3px rgba(2, 6, 23, 0.98),
-        0 0 6px rgba(2, 6, 23, 0.95),
-        0 0 12px rgba(2, 6, 23, 0.85);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+        0 1px 2px rgba(0, 0, 0, 0.98),
+        0 0 8px rgba(0, 0, 0, 0.9);
+      display: block;
       transition: transform 0.15s ease, color 0.15s ease;
       user-select: none;
     }
 
     .hebrew-place-label:hover {
-      color: #38bdf8;
-      transform: translate(-50%, -50%) scale(1.1);
+      color: #fff;
+      transform: translate(-50%, calc(-100% - 6px)) scale(1.08);
       z-index: 950 !important;
     }
 
     .hebrew-place-label::before {
       content: "";
-      border-radius: 50%;
-      background: #e2e8f0;
-      box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 6px);
+      transform: translate(-50%, -50%);
+      background: var(--bg-cream);
       flex-shrink: 0;
     }
 
     .hebrew-place-label.tier-1 {
       font-size: 0.84rem;
       font-weight: 800;
-      color: #ffffff;
+      color: #fff;
     }
     .hebrew-place-label.tier-1::before {
       width: 6px;
       height: 6px;
-      background: #38bdf8;
-      border: 1px solid #fff;
+      border: 1px solid #000;
     }
 
     .hebrew-place-label.tier-2 {
       font-size: 0.76rem;
       font-weight: 700;
-      color: #f1f5f9;
     }
     .hebrew-place-label.tier-2::before {
       width: 4.5px;
       height: 4.5px;
-      background: #93c5fd;
     }
 
     .hebrew-place-label.tier-3 {
       font-size: 0.71rem;
       font-weight: 600;
-      color: #e2e8f0;
+      color: rgba(245, 245, 240, 0.88);
     }
     .hebrew-place-label.tier-3::before {
       width: 3.5px;
       height: 3.5px;
-      background: #cbd5e1;
     }
 
     .hebrew-place-label.tier-4 {
       font-size: 0.67rem;
       font-weight: 500;
-      color: #cbd5e1;
+      color: rgba(245, 245, 240, 0.72);
     }
     .hebrew-place-label.tier-4::before {
       width: 3px;
       height: 3px;
-      background: #94a3b8;
     }
 
     .map-style-btn {
       pointer-events: auto;
       appearance: none;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: var(--bg-panel);
       color: var(--text-main);
       font-family: inherit;
       font-size: 0.75rem;
       font-weight: 600;
-      padding: 7px 11px;
+      padding: 8px 12px;
       border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
+      box-shadow: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     .map-style-btn:hover {
-      border-color: var(--accent);
-      background: rgba(15, 23, 42, 0.92);
+      border-color: var(--border-bright);
+      background: var(--bg-cream);
+      color: var(--text-on-cream);
     }
 
     @keyframes livePulseTick {
-      0%, 100% {
-        transform: scale(1);
-        box-shadow: 0 0 6px currentColor;
-      }
-      50% {
-        transform: scale(1.32);
-        box-shadow: 0 0 14px currentColor;
-      }
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.55; }
     }
 
     .live-badge.pulsing::before {
-      animation: livePulseTick 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      animation: livePulseTick 1.2s ease-in-out infinite;
     }
 
-    /* Top Header Overlay */
     .top-overlay {
       position: absolute;
       top: max(12px, env(safe-area-inset-top));
@@ -888,48 +906,73 @@ svg.leaflet-image-layer.leaflet-interactive path {
       flex-direction: column;
       gap: 8px;
       pointer-events: none;
+      align-items: stretch;
     }
 
     .header-bar {
       pointer-events: auto;
-      background: var(--bg-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
-      padding: 10px 14px;
-      box-shadow: var(--shadow-lg);
+      padding: 12px 16px;
+      box-shadow: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
+      isolation: isolate;
+    }
+
+    .header-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        var(--diagonal),
+        transparent 68%,
+        transparent 68.2%,
+        var(--bg-cream) 68.35%
+      );
+      pointer-events: none;
+      z-index: -1;
+      animation: diagonalSettle 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    @keyframes diagonalSettle {
+      from { clip-path: inset(0 100% 0 0); }
+      to { clip-path: inset(0 0 0 0); }
     }
 
     .brand-group {
       display: flex;
       align-items: center;
       gap: 10px;
+      position: relative;
+      z-index: 1;
     }
 
     .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(2, 132, 199, 0.4));
-      border: 1px solid rgba(56, 189, 248, 0.4);
+      width: 34px;
+      height: 34px;
+      border-radius: 0;
+      background:
+        linear-gradient(115deg, #000 0 58%, #F5F5F0 58.2% 100%);
+      border: 1px solid var(--border-bright);
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      font-size: 19px;
+      font-size: 0;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 1.08rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: #fff;
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-on-cream);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -937,19 +980,22 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     .brand-sub {
       margin: 2px 0 0;
-      font-size: 0.76rem;
-      color: var(--text-muted);
+      font-size: 0.74rem;
+      color: rgba(0, 0, 0, 0.62);
+      font-weight: 500;
     }
 
-    /* Mode Tabs (Primary Radar / IMS / Windy Fallback) */
     .mode-tabs {
       display: flex;
       align-items: center;
-      background: rgba(15, 23, 42, 0.85);
-      padding: 4px;
-      border-radius: var(--radius-md);
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
       border: 1px solid var(--border-subtle);
-      gap: 4px;
+      gap: 0;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
     }
 
     .mode-tab {
@@ -960,30 +1006,36 @@ svg.leaflet-image-layer.leaflet-interactive path {
       font-family: inherit;
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 6px 11px;
-      border-radius: 8px;
+      padding: 8px 12px;
+      border-radius: 0;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: background 0.15s ease, color 0.15s ease;
       white-space: nowrap;
+    }
+
+    .mode-tab + .mode-tab {
+      border-inline-start: 1px solid var(--border-subtle);
     }
 
     .mode-tab:hover {
       color: var(--text-main);
-      background: rgba(255, 255, 255, 0.05);
+      background: #111;
     }
 
     .mode-tab.active {
-      background: var(--accent-strong);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
+      background: var(--bg-cream);
+      color: var(--text-on-cream);
+      box-shadow: none;
     }
 
-    /* Clock & Status Pill */
     .status-cluster {
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+      color: var(--text-main);
     }
 
     .clock-box {
@@ -996,58 +1048,55 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .clock-time {
       font-size: 0.94rem;
       font-weight: 700;
-      color: #fff;
+      color: inherit;
       font-variant-numeric: tabular-nums;
+      font-family: "IBM Plex Sans", var(--font-sans);
     }
 
     .clock-ago {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
+      font-weight: 500;
     }
 
     .live-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
+      padding: 5px 10px;
+      border-radius: 0;
       font-size: 0.74rem;
-      font-weight: 600;
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--emerald);
-      border: 1px solid rgba(52, 211, 153, 0.32);
+      font-weight: 700;
+      background: transparent;
+      color: inherit;
+      border: 1px solid var(--border-subtle);
     }
 
     .live-badge::before {
       content: "";
       width: 7px;
       height: 7px;
-      border-radius: 50%;
+      border-radius: 0;
       background: currentColor;
-      box-shadow: 0 0 8px currentColor;
     }
 
-    .live-badge.history {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border-color: rgba(56, 189, 248, 0.32);
-    }
-
+    .live-badge.history,
     .live-badge.warn {
-      background: rgba(251, 191, 36, 0.14);
-      color: var(--amber);
-      border-color: rgba(251, 191, 36, 0.35);
+      background: transparent;
+      color: inherit;
+      border-color: var(--border-subtle);
     }
 
-    /* City Chips Bar */
     .cities-row {
       pointer-events: auto;
       display: flex;
       align-items: center;
       gap: 6px;
       overflow-x: auto;
-      padding: 2px 2px 4px;
+      padding: 8px;
       scrollbar-width: none;
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid var(--border-subtle);
     }
 
     .cities-row::-webkit-scrollbar {
@@ -1057,19 +1106,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .city-chip {
       appearance: none;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-chip);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: var(--bg-panel);
       color: var(--text-main);
       font-family: inherit;
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       font-weight: 500;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      border-radius: 0;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s ease;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+      box-shadow: none;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -1077,29 +1124,29 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     .city-chip:hover {
       background: var(--bg-chip-hover);
-      border-color: rgba(148, 163, 184, 0.4);
+      border-color: var(--border-bright);
       transform: translateY(-1px);
     }
 
     .city-chip.active {
-      background: rgba(2, 132, 199, 0.85);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
+      background: var(--bg-cream);
+      border-color: var(--bg-cream);
+      color: var(--text-on-cream);
+      font-weight: 700;
     }
 
     .city-chip.locate-chip {
-      background: rgba(14, 116, 144, 0.78);
-      border-color: rgba(56, 189, 248, 0.4);
-      color: #e0f2fe;
+      background: #000;
+      border-color: var(--border-bright);
+      color: var(--bg-cream);
       font-weight: 600;
     }
 
     .city-chip.locate-chip:hover {
-      background: rgba(2, 132, 199, 0.9);
+      background: var(--bg-cream);
+      color: var(--text-on-cream);
     }
 
-    /* Floating Legend & Dry Sky Note */
     .side-floating {
       position: absolute;
       left: 12px;
@@ -1114,28 +1161,28 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     .legend-card {
       pointer-events: auto;
-      background: var(--bg-glass);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
+      border-radius: 0;
       padding: 8px 11px;
-      box-shadow: var(--shadow-lg);
+      box-shadow: none;
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 0.74rem;
       color: var(--text-muted);
+      direction: ltr;
+      unicode-bidi: isolate;
     }
 
     .legend-bar {
       width: 88px;
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #38bdf8 0%, #22c55e 35%, #eab308 68%, #ef4444 88%, #d946ef 100%);
+      height: 7px;
+      border-radius: 0;
+      background: linear-gradient(90deg, #38bdf8 0%, #22c55e 35%, #eab308 68%, #ef4444 88%, #a3a3a3 100%);
+      flex: 0 0 auto;
     }
 
-    /* Bottom Dock Controls */
     .bottom-dock {
       position: absolute;
       right: 12px;
@@ -1149,80 +1196,88 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     .dock-card {
       pointer-events: auto;
-      width: min(860px, 100%);
-      background: var(--bg-glass-strong);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      position: relative;
+      overflow: hidden;
+      width: min(720px, 100%);
+      background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      padding: 10px 14px;
-      box-shadow: var(--shadow-lg);
+      border-radius: 0;
+      padding: 12px 14px;
+      box-shadow: none;
       display: grid;
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      gap: 14px;
+      grid-template-columns: 1.4fr 1fr auto;
+      align-items: stretch;
+      gap: 12px;
+      isolation: isolate;
+      animation: dockRise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
 
-    .transport-btns {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .dock-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        245deg,
+        transparent 74%,
+        transparent 74.2%,
+        var(--bg-cream) 74.35%
+      );
+      pointer-events: none;
+      z-index: -1;
     }
 
-    .btn-circle {
-      appearance: none;
-      border: 1px solid var(--border-subtle);
-      background: rgba(30, 41, 59, 0.9);
-      color: var(--text-main);
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 0.95rem;
-      transition: all 0.15s ease;
+    @keyframes dockRise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .btn-circle:hover {
-      background: rgba(51, 65, 85, 0.95);
-      border-color: var(--accent);
-    }
-
-    .btn-play {
-      width: 42px;
-      height: 42px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      border: none;
-      color: #fff;
-      font-size: 1.05rem;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.5);
-    }
-
-    .btn-play:hover {
-      filter: brightness(1.08);
-      transform: scale(1.03);
-    }
-
-    .timeline-box {
+    .dock-live,
+    .dock-history {
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-width: 0;
+      justify-content: center;
+      gap: 3px;
+      padding: 2px 4px;
+      position: relative;
+      z-index: 1;
     }
 
-    .scrubber-input {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-      height: 6px;
-      margin: 0;
+    .dock-history {
+      border-right: 1px solid var(--border-subtle);
+      padding-right: 12px;
     }
 
-    .timeline-meta {
-      display: flex;
-      justify-content: space-between;
+    .dock-kicker {
+      display: inline-flex;
       align-items: center;
+      gap: 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      text-transform: none;
+    }
+
+    .live-scan-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 0;
+      background: var(--bg-cream);
+      animation: livePulseTick 1.5s ease-in-out infinite;
+    }
+
+    .dock-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      font-family: "IBM Plex Sans", var(--font-sans);
+    }
+
+    .dock-sub {
       font-size: 0.74rem;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
@@ -1230,44 +1285,184 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     .opacity-box {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-on-cream);
       white-space: nowrap;
-      border-right: 1px solid var(--border-subtle);
-      padding-right: 12px;
+      border-right: 1px solid rgba(0, 0, 0, 0.18);
+      padding: 2px 12px 2px 4px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      min-width: 132px;
+      position: relative;
+      z-index: 1;
+      font-weight: 600;
+    }
+
+    .opacity-box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-on-cream);
+      font-weight: 700;
     }
 
     .opacity-input {
-      width: 82px;
-      accent-color: var(--accent);
+      width: 100%;
+      accent-color: #000;
       cursor: pointer;
+      direction: ltr;
     }
 
-    /* Alert Toast */
     .toast-banner {
       pointer-events: auto;
       align-self: center;
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fde68a;
+      background: var(--bg-cream);
+      border: 1px solid #000;
+      color: #000;
       font-size: 0.8rem;
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      box-shadow: var(--shadow-lg);
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 0;
+      box-shadow: none;
       display: flex;
       align-items: center;
       gap: 8px;
+      animation: dockRise 0.35s ease both;
     }
 
     .toast-banner[hidden] {
       display: none !important;
     }
 
-    /* Secondary Views: IMS & Windy */
+    /* Wind direction compass — floating corner overlay (Open-Meteo) */
+    .wind-compass {
+      position: absolute;
+      left: 12px;
+      bottom: max(78px, calc(64px + env(safe-area-inset-bottom)));
+      z-index: 880;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      min-width: 118px;
+      max-width: 148px;
+      background: rgba(0, 0, 0, 0.82);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 10px 10px 9px;
+      box-shadow: none;
+      border-radius: 0;
+      font-family: var(--font-sans);
+      direction: rtl;
+      unicode-bidi: isolate;
+    }
+
+    .wind-compass[data-state="loading"] .wind-compass-meta,
+    .wind-compass[data-state="error"] .wind-compass-meta {
+      color: var(--text-muted);
+    }
+
+    .wind-compass-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+      text-align: center;
+    }
+
+    .wind-compass-dial {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 8px;
+      border: 1px solid var(--border-bright);
+      background:
+        radial-gradient(circle at center, rgba(245, 245, 240, 0.06) 0 28%, transparent 29%),
+        #000;
+    }
+
+    .wind-compass-cardinal {
+      position: absolute;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--bg-cream);
+      line-height: 1;
+      z-index: 1;
+    }
+
+    .wind-compass-cardinal.n { top: 4px; left: 50%; transform: translateX(-50%); }
+    .wind-compass-cardinal.e { right: 5px; top: 50%; transform: translateY(-50%); }
+    .wind-compass-cardinal.s { bottom: 4px; left: 50%; transform: translateX(-50%); }
+    .wind-compass-cardinal.w { left: 5px; top: 50%; transform: translateY(-50%); }
+
+    .wind-compass-arrow {
+      position: absolute;
+      inset: 10px;
+      display: block;
+      transform-origin: 50% 50%;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      z-index: 2;
+    }
+
+    .wind-compass-arrow svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .wind-compass-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: center;
+      min-height: 2.6em;
+    }
+
+    .wind-compass-from {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--bg-cream);
+      line-height: 1.25;
+    }
+
+    .wind-compass-to {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .wind-compass-speed {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-family: "IBM Plex Sans", var(--font-sans);
+      color: var(--bg-cream);
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+
+    .wind-compass-hint {
+      margin-top: 4px;
+      font-size: 0.58rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
     .secondary-panel {
-      background: radial-gradient(circle at 50% 20%, #0f172a 0%, #070b13 100%);
+      background:
+        linear-gradient(115deg, #000 0 70%, #F5F5F0 70.15%),
+        #000;
       padding: 150px 16px 24px;
       overflow-y: auto;
     }
@@ -1281,11 +1476,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
 
     .radar-card {
-      background: rgba(15, 23, 42, 0.85);
+      background: #000;
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
+      border-radius: 0;
       padding: 16px;
-      box-shadow: var(--shadow-lg);
+      box-shadow: none;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -1313,8 +1508,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       width: 100%;
       aspect-ratio: 1 / 1;
       max-height: 440px;
-      background: #04070d;
-      border-radius: var(--radius-md);
+      background: #000;
+      border-radius: 0;
       border: 1px solid var(--border-subtle);
       overflow: hidden;
       display: grid;
@@ -1331,8 +1526,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       width: 100%;
       height: 440px;
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      background: #04070d;
+      border-radius: 0;
+      background: #000;
     }
 
     .card-actions {
@@ -1344,173 +1539,186 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .btn-action {
       appearance: none;
       border: 1px solid var(--border-bright);
-      background: rgba(2, 132, 199, 0.2);
-      color: #e0f2fe;
+      background: transparent;
+      color: var(--bg-cream);
       font-family: inherit;
       font-size: 0.8rem;
       font-weight: 600;
-      padding: 7px 12px;
-      border-radius: 8px;
+      padding: 8px 12px;
+      border-radius: 0;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
     .btn-action:hover {
-      background: rgba(2, 132, 199, 0.4);
+      background: var(--bg-cream);
+      color: #000;
     }
 
-    /* Selected city marker pulse */
     .city-pulse-icon {
       width: 14px;
       height: 14px;
-      border-radius: 50%;
-      background: #38bdf8;
-      border: 2px solid #fff;
-      box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.32);
+      border-radius: 0;
+      background: var(--bg-cream);
+      border: 2px solid #000;
+      box-shadow: 0 0 0 4px rgba(245, 245, 240, 0.28);
     }
 
-    /* Leaflet attribution dark styling */
     .leaflet-control-attribution {
-      background: rgba(7, 12, 22, 0.75) !important;
-      color: #94a3b8 !important;
+      background: rgba(0, 0, 0, 0.82) !important;
+      color: rgba(245, 245, 240, 0.62) !important;
       font-size: 10px !important;
-      border-radius: 6px 0 0 0;
+      border-radius: 0;
     }
     .leaflet-control-attribution a {
-      color: #38bdf8 !important;
+      color: var(--bg-cream) !important;
+    }
+    .leaflet-bar {
+      border: 1px solid var(--border-subtle) !important;
+      border-radius: 0 !important;
+      overflow: hidden;
     }
     .leaflet-bar a {
-      background-color: rgba(15, 23, 42, 0.9) !important;
-      color: #f1f5f9 !important;
-      border-color: rgba(148, 163, 184, 0.22) !important;
+      background-color: #000 !important;
+      color: var(--bg-cream) !important;
+      border-color: var(--border-subtle) !important;
+      border-radius: 0 !important;
+      width: 32px !important;
+      height: 32px !important;
+      line-height: 32px !important;
     }
     .leaflet-bar a:hover {
-      background-color: rgba(30, 41, 59, 0.95) !important;
+      background-color: var(--bg-cream) !important;
+      color: #000 !important;
     }
 
-    /* Responsive adjustments */
     @media (max-width: 760px) {
       .header-bar {
-        padding: 8px 10px;
+        padding: 10px 12px;
         gap: 8px;
+      }
+      .header-bar::after {
+        background: linear-gradient(
+          var(--diagonal),
+          transparent 94%,
+          transparent 94.2%,
+          var(--bg-cream) 94.35%
+        );
       }
       .brand-sub {
         display: none;
       }
+      .brand-title {
+        color: var(--text-main);
+      }
       .dock-card {
         grid-template-columns: auto 1fr;
         gap: 10px;
-        padding: 9px 11px;
+        padding: 10px 12px;
+      }
+      .dock-card::after {
+        background: linear-gradient(
+          245deg,
+          transparent 86%,
+          transparent 86.2%,
+          var(--bg-cream) 86.35%
+        );
       }
       .opacity-box {
         grid-column: 1 / -1;
         border-right: 0;
         border-top: 1px solid var(--border-subtle);
         padding-right: 0;
-        padding-top: 6px;
+        padding-top: 8px;
         justify-content: space-between;
+        color: var(--text-main);
+      }
+      .opacity-box-top {
+        color: var(--text-main);
       }
       .opacity-input {
         flex: 1;
+        accent-color: var(--bg-cream);
       }
       .side-floating {
         bottom: calc(142px + env(safe-area-inset-bottom));
+      }
+      .wind-compass {
+        left: 10px;
+        bottom: max(72px, calc(58px + env(safe-area-inset-bottom)));
+        min-width: 108px;
+        max-width: 128px;
+        padding: 8px 8px 7px;
+      }
+      .wind-compass-dial {
+        width: 72px;
+        height: 72px;
+      }
+      .wind-compass-from {
+        font-size: 0.72rem;
       }
       .panel-inner {
         grid-template-columns: 1fr;
       }
       .secondary-panel {
         padding-top: 165px;
+        background: #000;
       }
     }
   </style>
+
 </head>
 <body>
-  <!-- Hidden SVG Filter for High-Resolution Organic Cloud Smoothing -->
-  <svg width="0" height="0" style="position:absolute;width:0;height:0;pointer-events:none;" aria-hidden="true">
-    <defs>
-      <filter id="radarSmoothFilter" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceGraphic" stdDeviation="1.35" result="smoothed" />
-        <feComponentTransfer in="smoothed">
-          <feFuncA type="linear" slope="1.18" intercept="-0.02" />
-        </feComponentTransfer>
-      </filter>
-    </defs>
-  </svg>
-
   <div class="app-shell">
-    <!-- Top Floating Header + City Chips -->
+    <h1 class="visually-hidden">מכ״ם גשם ישראל</h1>
+    <!-- Location chips only — map is full-bleed underneath -->
     <header class="top-overlay">
-      <div class="header-bar">
-        <div class="brand-group">
-          <div class="brand-icon" aria-hidden="true">🌧️</div>
-          <div>
-            <h1 class="brand-title">מכ״ם גשם ישראל</h1>
-            <p class="brand-sub" id="brandSub">בדיקה חיה · מתעדכן כל שנייה · שעון ישראל</p>
-          </div>
-        </div>
-
-        <div class="mode-tabs" role="tablist" aria-label="תצוגת מכ״ם">
-          <button type="button" class="mode-tab active" data-view="map" role="tab" aria-selected="true">מפה חיה</button>
-          <button type="button" class="mode-tab" data-view="fallback" role="tab" aria-selected="false">מכ״ם השמ״ט / Windy</button>
-        </div>
-
-        <div class="status-cluster">
-          <span id="liveBadge" class="live-badge pulsing">בדיקה חיה · כל שנייה</span>
-          <div class="clock-box">
-            <span id="timestamp" class="clock-time">--:--:--</span>
-            <span id="relativeTime" class="clock-ago">טוען פריימים…</span>
-          </div>
-        </div>
-      </div>
-
       <nav class="cities-row" id="citiesBar" aria-label="ערים מהירות בישראל">
-        <button type="button" class="city-chip locate-chip" id="locateBtn" title="התמקד במיקום הנוכחי שלי">📍 המיקום שלי</button>
-        <button type="button" class="city-chip" data-reset="true" title="תצוגת כל ישראל">🇮🇱 כל הארץ</button>
+        <button type="button" class="city-chip locate-chip" id="locateBtn" title="התמקד במיקום הנוכחי שלי">המיקום שלי</button>
+        <button type="button" class="city-chip" data-reset="true" title="תצוגת כל ישראל">כל הארץ</button>
       </nav>
 
       <div id="toastBanner" class="toast-banner" role="status" hidden></div>
     </header>
 
+    <!-- Wind direction marker: arrow points where wind blows TO; label says where it comes FROM -->
+    <aside
+      class="wind-compass"
+      id="windCompass"
+      data-state="loading"
+      aria-live="polite"
+      aria-label="כיוון הרוח"
+    >
+      <p class="wind-compass-title">כיוון הרוח</p>
+      <div class="wind-compass-dial" aria-hidden="true">
+        <span class="wind-compass-cardinal n">צ</span>
+        <span class="wind-compass-cardinal e">מז</span>
+        <span class="wind-compass-cardinal s">ד</span>
+        <span class="wind-compass-cardinal w">מע</span>
+        <div class="wind-compass-arrow" id="windArrow">
+          <svg viewBox="0 0 64 64" role="presentation">
+            <!-- Meteorological: arrow tip = direction wind blows TO -->
+            <line x1="32" y1="50" x2="32" y2="16" stroke="#F5F5F0" stroke-width="3.2" stroke-linecap="square" />
+            <polygon points="32,8 24,22 40,22" fill="#F5F5F0" />
+            <rect x="29.2" y="48" width="5.6" height="8" fill="#F5F5F0" />
+          </svg>
+        </div>
+      </div>
+      <div class="wind-compass-meta">
+        <span class="wind-compass-from" id="windFromLabel">טוען רוח…</span>
+        <span class="wind-compass-to" id="windToLabel"></span>
+      </div>
+      <div class="wind-compass-speed" id="windSpeedLabel">— קמ״ש</div>
+      <div class="wind-compass-hint">חץ = לאן הרוח נושבת</div>
+    </aside>
+
     <!-- Primary Interactive Map View -->
     <main id="viewMap" class="view-panel active">
       <div id="map" aria-label="מפת מכ״ם גשם אינטראקטיבית"></div>
-
-      <aside class="side-floating" aria-label="מקרא עוצמת גשם ותצוגת מפה">
-        <button type="button" class="map-style-btn" id="mapStyleBtn" title="החלף סגנון מפה (כהה / רחובות ויישובים מפורטים)">🗺️ מפה: כהה + כל היישובים</button>
-        <div class="legend-card" title="כאשר המפה נקייה מצבעים מעל ישראל — השמיים יבשים כעת">
-          <span>חלש</span>
-          <div class="legend-bar"></div>
-          <span>חזק</span>
-        </div>
-      </aside>
-
-      <footer class="bottom-dock">
-        <div class="dock-card">
-          <div class="transport-btns">
-            <button type="button" class="btn-circle" id="prevBtn" aria-label="פריים קודם" title="פריים קודם (חץ ימינה)">▶</button>
-            <button type="button" class="btn-circle btn-play" id="playBtn" aria-label="נגן או השהה" title="נגן / השהה (רווח)">⏵</button>
-            <button type="button" class="btn-circle" id="nextBtn" aria-label="פריים הבא" title="פריים הבא (חץ שמאלה)">◀</button>
-          </div>
-
-          <div class="timeline-box">
-            <input type="range" id="scrubber" class="scrubber-input" min="0" max="0" step="0.01" value="0" aria-label="בורר זמן מכ״ם">
-            <div class="timeline-meta">
-              <span id="rangeLabel">טוען ציר זמן…</span>
-              <span id="frameCounter">0 / 0</span>
-            </div>
-          </div>
-
-          <label class="opacity-box" for="opacitySlider">
-            <span>שקיפות</span>
-            <input type="range" id="opacitySlider" class="opacity-input" min="15" max="100" value="85">
-            <span id="opacityValue">85%</span>
-          </label>
-        </div>
-      </footer>
     </main>
 
     <!-- Secondary / Fallback Panel: IMS Direct Radar + Windy / RainViewer Embed -->
@@ -1527,8 +1735,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
           </div>
           <p id="imsStatusNote"></p>
           <div class="card-actions">
-            <button type="button" class="btn-action" id="refreshImsBtn">🔄 רענן תמונת שמ״ט</button>
-            <a class="btn-action" href="https://ims.gov.il/he/RadarSatellite" target="_blank" rel="noopener">↗ אתר השירות המטאורולוגי</a>
+            <button type="button" class="btn-action" id="refreshImsBtn">רענן תמונת שמ״ט</button>
+            <a class="btn-action" href="https://ims.gov.il/he/RadarSatellite" target="_blank" rel="noopener">אתר השירות המטאורולוגי</a>
           </div>
         </article>
 
@@ -1547,8 +1755,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
             allowfullscreen>
           </iframe>
           <div class="card-actions">
-            <a class="btn-action" href="https://www.windy.com/-Weather-radar-radar?radar,31.500,34.850,7" target="_blank" rel="noopener">↗ פתח ב־Windy</a>
-            <a class="btn-action" href="https://www.rainviewer.com/map.html?loc=31.5,34.85,7" target="_blank" rel="noopener">↗ פתח ב־RainViewer</a>
+            <a class="btn-action" href="https://www.windy.com/-Weather-radar-radar?radar,31.500,34.850,7" target="_blank" rel="noopener">פתח ב־Windy</a>
+            <a class="btn-action" href="https://www.rainviewer.com/map.html?loc=31.5,34.85,7" target="_blank" rel="noopener">פתח ב־RainViewer</a>
           </div>
         </article>
       </div>
@@ -1568,14 +1776,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
       "use strict";
 
       // Embedded bootstrap snapshot so offline / restricted file:// opens still have valid structure
-      const RAIN_BOOTSTRAP = {"version":"2.0","generated":1793985924,"host":"https://tilecache.rainviewer.com","radar":{"past":[{"time":1793978400,"path":"/v2/radar/6b22c658d1a7"},{"time":1793979000,"path":"/v2/radar/bf9e4d0e8d2b"},{"time":1793979600,"path":"/v2/radar/09196c60d623"},{"time":1793980200,"path":"/v2/radar/235d606919b8"},{"time":1793980800,"path":"/v2/radar/561dc4da9383"},{"time":1793981400,"path":"/v2/radar/742b42e7c24f"},{"time":1793982000,"path":"/v2/radar/a32ae4fb46a6"},{"time":1793982600,"path":"/v2/radar/d3ea1fb5cad2"},{"time":1793983200,"path":"/v2/radar/5e33b4c234ed"},{"time":1793983800,"path":"/v2/radar/2b8b6a8d6aae"},{"time":1793984400,"path":"/v2/radar/06e9a70bbf22"},{"time":1793985000,"path":"/v2/radar/88bdbcf582ba"},{"time":1793985600,"path":"/v2/radar/0064e703b145"}],"nowcast":[]},"satellite":{"infrared":[]}};
 
       const API_URL = "https://api.rainviewer.com/public/weather-maps.json";
+      const WIND_API_URL = "https://api.open-meteo.com/v1/forecast";
       const ISRAEL_CENTER = [31.5, 34.85];
-      const DEFAULT_ZOOM = 7;
-      const CITY_ZOOM = 10;
+      const DEFAULT_ZOOM = 7.75;
+      const CITY_ZOOM = 12.25;
       const ANIMATION_MS = 550;
       const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+      const WIND_POLL_MS = 3 * 60 * 1000;
 
       const CITIES = [
         { name: "ירושלים", lat: 31.7683, lon: 35.2137 },
@@ -1713,24 +1922,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
         { name: "עומר", lat: 31.2672, lon: 34.8492, tier: 4 }
       ];
 
-      // DOM elements
-      const timestampEl = document.getElementById("timestamp");
-      const relativeTimeEl = document.getElementById("relativeTime");
-      const liveBadgeEl = document.getElementById("liveBadge");
-      const rangeLabelEl = document.getElementById("rangeLabel");
-      const frameCounterEl = document.getElementById("frameCounter");
-      const scrubberEl = document.getElementById("scrubber");
-      const playBtn = document.getElementById("playBtn");
-      const prevBtn = document.getElementById("prevBtn");
-      const nextBtn = document.getElementById("nextBtn");
-      const opacitySlider = document.getElementById("opacitySlider");
-      const opacityValue = document.getElementById("opacityValue");
+      // DOM elements (map + location chips UI; optional chrome may be absent)
       const citiesBar = document.getElementById("citiesBar");
       const locateBtn = document.getElementById("locateBtn");
       const toastBanner = document.getElementById("toastBanner");
 
       let toastTimer = null;
       function showToast(msg, durationMs) {
+        if (!toastBanner) return;
         if (toastTimer) clearTimeout(toastTimer);
         if (!msg) {
           toastBanner.hidden = true;
@@ -1745,29 +1944,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
         }
       }
 
-      // View switcher (Map vs Fallback)
-      const modeTabs = document.querySelectorAll(".mode-tab");
+      // View switcher kept for location handlers; fallback UI is not exposed in the simplified chrome
       const viewMap = document.getElementById("viewMap");
       const viewFallback = document.getElementById("viewFallback");
 
       function switchView(target) {
-        modeTabs.forEach(function (btn) {
-          const active = btn.getAttribute("data-view") === target;
-          btn.classList.toggle("active", active);
-          btn.setAttribute("aria-selected", active ? "true" : "false");
-        });
-        viewMap.classList.toggle("active", target === "map");
-        viewFallback.classList.toggle("active", target === "fallback");
+        if (viewMap) viewMap.classList.toggle("active", target === "map");
+        if (viewFallback) viewFallback.classList.toggle("active", target === "fallback");
         if (target === "map" && map) {
           setTimeout(function () { map.invalidateSize(); }, 60);
         }
       }
-
-      modeTabs.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          switchView(btn.getAttribute("data-view"));
-        });
-      });
 
       // Initialize Leaflet Map centered on Israel (~31.5, 34.85) with smooth inertia & deep zoom
       const map = L.map("map", {
@@ -1794,66 +1981,103 @@ svg.leaflet-image-layer.leaflet-interactive path {
       map.createPane("hebrewLabelsPane");
       map.getPane("hebrewLabelsPane").style.zIndex = 610;
 
-      // High-resolution Dark Basemap + Detailed OSM Hebrew Switcher
-      const ATTR_TEXT = 'רקע: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &amp; CARTO · מכ״ם: <a href="https://www.rainviewer.com/">RainViewer HD</a> | <a href="https://ims.gov.il/he/RadarSatellite">השמ״ט</a>';
-      const darkBase = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
-        maxZoom: 19,
+      // High-resolution Dark Basemap: Esri World Dark Gray Base + Dark-Mode Detailed Hebrew OpenStreetMap Overlay
+      const ATTR_TEXT = 'רקע: Esri, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · מכ״ם: <a href="https://www.rainviewer.com/">RainViewer HD</a> | <a href="https://ims.gov.il/he/RadarSatellite">השמ״ט</a>';
+      const darkBase = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        maxNativeZoom: 16,
+        maxZoom: 18,
         attribution: ATTR_TEXT
       }).addTo(map);
 
-      const detailedOsmBase = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      // Detailed OpenStreetMap layer styled in dark mode (shows every street, neighborhood, kibbutz & moshav in Hebrew as you zoom in)
+      const darkOsmDetailed = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        opacity: 0.42,
+        className: "osm-dark-hebrew-tiles",
+        attribution: ATTR_TEXT
+      }).addTo(map);
+
+      const lightOsmDetailed = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: ATTR_TEXT
       });
 
       let currentMapStyle = "dark";
-      const mapStyleBtn = document.getElementById("mapStyleBtn");
-      if (mapStyleBtn) {
-        mapStyleBtn.addEventListener("click", function () {
-          if (currentMapStyle === "dark") {
-            currentMapStyle = "detailed";
-            map.removeLayer(darkBase);
-            detailedOsmBase.addTo(map);
-            mapStyleBtn.textContent = "🗺️ מפה: רחובות ויישובים מפורטים";
-          } else {
-            currentMapStyle = "dark";
-            map.removeLayer(detailedOsmBase);
-            darkBase.addTo(map);
-            mapStyleBtn.textContent = "🗺️ מפה: כהה + כל היישובים";
-          }
-        });
+
+      function syncDarkOsmOpacity() {
+        if (currentMapStyle !== "dark") return;
+        const z = map.getZoom();
+        // Smoothly increase detailed Hebrew OSM visibility as the user zooms into cities & towns
+        const op = z >= 11 ? 0.88 : z >= 9.5 ? 0.68 : 0.42;
+        darkOsmDetailed.setOpacity(op);
       }
 
-      // Progressive Hebrew City & Town Labels Layer (Reveals More Cities as You Zoom In)
-      const placeMarkers = ISRAEL_PLACES.map(function (place) {
-        const icon = L.divIcon({
-          className: "",
-          html: '<div class="hebrew-place-label tier-' + place.tier + '">' + place.name + "</div>",
-          iconSize: [0, 0]
+      map.on("zoomend", syncDarkOsmOpacity);
+
+      // Progressive Hebrew City & Town Labels Layer with Dynamic Screen-Space Collision Avoidance
+      const placeMarkers = ISRAEL_PLACES.slice()
+        .sort(function (a, b) { return a.tier - b.tier; })
+        .map(function (place) {
+          const icon = L.divIcon({
+            className: "hebrew-place-marker",
+            html: '<div class="hebrew-place-label tier-' + place.tier + '">' + place.name + "</div>",
+            iconSize: [1, 1],
+            iconAnchor: [0.5, 0.5]
+          });
+          const m = L.marker([place.lat, place.lon], {
+            icon: icon,
+            pane: "hebrewLabelsPane",
+            interactive: true
+          });
+          m.on("click", function () {
+            map.flyTo([place.lat, place.lon], Math.max(map.getZoom(), CITY_ZOOM), { duration: 0.75 });
+          });
+          return { place: place, marker: m };
         });
-        const m = L.marker([place.lat, place.lon], {
-          icon: icon,
-          pane: "hebrewLabelsPane",
-          interactive: true
-        });
-        m.on("click", function () {
-          map.flyTo([place.lat, place.lon], Math.max(map.getZoom(), 11.5), { duration: 0.75 });
-        });
-        return { place: place, marker: m };
-      });
 
       function updateVisiblePlaceLabels() {
         const z = map.getZoom();
+        const placedBoxes = [];
+
         placeMarkers.forEach(function (item) {
           const t = item.place.tier;
-          const shouldShow =
+          const eligibleByZoom =
             t === 1 ||
-            (t === 2 && z >= 7.75) ||
-            (t === 3 && z >= 9.25) ||
-            (t === 4 && z >= 10.5);
+            (t === 2 && z >= 7.0) ||
+            (t === 3 && z >= 8.25) ||
+            (t === 4 && z >= 9.5);
 
-          if (shouldShow) {
+          if (!eligibleByZoom) {
+            if (map.hasLayer(item.marker)) {
+              map.removeLayer(item.marker);
+            }
+            return;
+          }
+
+          // Project lat/lon to container pixel coordinates and check for bounding-box collisions
+          const pt = map.latLngToContainerPoint([item.place.lat, item.place.lon]);
+          const charWidth = t === 1 ? 6.8 : t === 2 ? 6.2 : 5.8;
+          const halfW = (item.place.name.length * charWidth + 12) / 2;
+          const labelH = t === 1 ? 17 : t === 2 ? 15 : 13.6;
+
+          const box = {
+            x1: pt.x - halfW,
+            y1: pt.y - labelH - 10,
+            x2: pt.x + halfW,
+            y2: pt.y - 3
+          };
+
+          let collides = false;
+          for (let i = 0; i < placedBoxes.length; i++) {
+            const b = placedBoxes[i];
+            if (!(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2)) {
+              collides = true;
+              break;
+            }
+          }
+
+          if (!collides) {
+            placedBoxes.push(box);
             if (!map.hasLayer(item.marker)) {
               item.marker.addTo(map);
             }
@@ -1865,7 +2089,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         });
       }
 
-      map.on("zoomend", updateVisiblePlaceLabels);
+      map.on("zoomend moveend", updateVisiblePlaceLabels);
       updateVisiblePlaceLabels();
 
       // City chips & marker highlight
@@ -1929,35 +2153,188 @@ svg.leaflet-image-layer.leaflet-interactive path {
               .addTo(map)
               .bindTooltip("המיקום שלי", { permanent: true, direction: "top", offset: [0, -8] });
             map.flyTo(coords, CITY_ZOOM, { duration: 0.9 });
+            scheduleWindRefresh(true);
           },
           function () {
             showToast("לא ניתן לקבל הרשאת מיקום — בחרו עיר מהרשימה למעלה.", 4500);
           },
-          { enableHighAccuracy: false, timeout: 8000 }
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
         );
       });
 
-      // RainViewer Radar Layer Management (Preloaded + 60fps rAF Cross-Fade + 1s Live Check)
+      // —— Wind direction marker (Open-Meteo, no API key) ——
+      // Convention: API wind_direction_10m = degrees FROM which wind blows.
+      // Compass arrow rotates to point where wind blows TO (= from + 180°).
+      const windCompassEl = document.getElementById("windCompass");
+      const windArrowEl = document.getElementById("windArrow");
+      const windFromLabelEl = document.getElementById("windFromLabel");
+      const windToLabelEl = document.getElementById("windToLabel");
+      const windSpeedLabelEl = document.getElementById("windSpeedLabel");
+
+      const WIND_SECTORS = [
+        { name: "צפון", min: 337.5, max: 360 },
+        { name: "צפון", min: 0, max: 22.5 },
+        { name: "צפון־מזרח", min: 22.5, max: 67.5 },
+        { name: "מזרח", min: 67.5, max: 112.5 },
+        { name: "דרום־מזרח", min: 112.5, max: 157.5 },
+        { name: "דרום", min: 157.5, max: 202.5 },
+        { name: "דרום־מערב", min: 202.5, max: 247.5 },
+        { name: "מערב", min: 247.5, max: 292.5 },
+        { name: "צפון־מערב", min: 292.5, max: 337.5 }
+      ];
+
+      function hebrewWindSector(deg) {
+        const d = ((Number(deg) % 360) + 360) % 360;
+        for (let i = 0; i < WIND_SECTORS.length; i++) {
+          const s = WIND_SECTORS[i];
+          if (d >= s.min && d < s.max) return s.name;
+        }
+        return "צפון";
+      }
+
+      function normalizeDeg(deg) {
+        return ((Number(deg) % 360) + 360) % 360;
+      }
+
+      let windFetchInFlight = false;
+      let windDebounceTimer = null;
+      let lastWindQueryKey = "";
+
+      // Radar pixels must stay on true lat/lng vs basemap / city labels / locate-me.
+      // Do not apply translate/transform drift on radarPane (even ~2px looks "not yet here").
+      const radarPaneEl = map.getPane("radarPane");
+      if (radarPaneEl) {
+        radarPaneEl.style.transform = "";
+      }
+
+      function setWindLoading() {
+        if (!windCompassEl) return;
+        windCompassEl.setAttribute("data-state", "loading");
+        if (windFromLabelEl) windFromLabelEl.textContent = "טוען רוח…";
+        if (windToLabelEl) windToLabelEl.textContent = "";
+      }
+
+      function setWindError() {
+        if (!windCompassEl) return;
+        windCompassEl.setAttribute("data-state", "error");
+        if (windFromLabelEl) windFromLabelEl.textContent = "רוח לא זמינה";
+        if (windToLabelEl) windToLabelEl.textContent = "ננסה שוב בקרוב";
+      }
+
+      function applyWindReading(fromDeg, speedKmh) {
+        if (!windCompassEl) return;
+        const from = normalizeDeg(fromDeg);
+        const to = normalizeDeg(from + 180);
+        const fromName = hebrewWindSector(from);
+        const toName = hebrewWindSector(to);
+        const speed = Math.round(Number(speedKmh) * 10) / 10;
+
+        windCompassEl.setAttribute("data-state", "ready");
+        if (windArrowEl) {
+          // SVG arrow points "up" (north / 0°) by default → rotate to TO bearing.
+          windArrowEl.style.transform = "rotate(" + to.toFixed(1) + "deg)";
+        }
+        if (windFromLabelEl) windFromLabelEl.textContent = "רוח מ־" + fromName;
+        if (windToLabelEl) windToLabelEl.textContent = "נושבת ל־" + toName;
+        if (windSpeedLabelEl) {
+          windSpeedLabelEl.textContent =
+            (Number.isInteger(speed) ? String(speed) : speed.toFixed(1)) + " קמ״ש";
+        }
+        windCompassEl.setAttribute(
+          "aria-label",
+          "כיוון הרוח: מ־" + fromName + ", נושבת ל־" + toName + ", " + speed + " קמ״ש"
+        );
+      }
+
+      async function fetchWindForMapCenter(force) {
+        if (!map || !windCompassEl) return;
+        if (windFetchInFlight) return;
+        const c = map.getCenter();
+        const lat = Math.round(c.lat * 1000) / 1000;
+        const lon = Math.round(c.lng * 1000) / 1000;
+        const key = lat + "," + lon;
+        if (!force && key === lastWindQueryKey) return;
+
+        windFetchInFlight = true;
+        if (!lastWindQueryKey) setWindLoading();
+        try {
+          const url =
+            WIND_API_URL +
+            "?latitude=" + encodeURIComponent(lat) +
+            "&longitude=" + encodeURIComponent(lon) +
+            "&current=wind_speed_10m,wind_direction_10m" +
+            "&wind_speed_unit=kmh" +
+            "&timezone=Asia%2FJerusalem";
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const cur = data && data.current;
+          if (!cur || typeof cur.wind_direction_10m !== "number") {
+            throw new Error("Missing wind fields");
+          }
+          lastWindQueryKey = key;
+          applyWindReading(cur.wind_direction_10m, cur.wind_speed_10m);
+        } catch (err) {
+          if (!lastWindQueryKey) setWindError();
+        } finally {
+          windFetchInFlight = false;
+        }
+      }
+
+      function scheduleWindRefresh(force) {
+        if (windDebounceTimer) clearTimeout(windDebounceTimer);
+        windDebounceTimer = setTimeout(function () {
+          windDebounceTimer = null;
+          fetchWindForMapCenter(Boolean(force));
+        }, force ? 120 : 450);
+      }
+
+      map.on("moveend", function () {
+        scheduleWindRefresh(false);
+      });
+
+      // City chip / reset already fly the map; also nudge wind refresh after fly starts.
+      citiesBar.addEventListener("click", function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest(".city-chip") : null;
+        if (btn) scheduleWindRefresh(true);
+      });
+
+      fetchWindForMapCenter(true);
+      setInterval(function () {
+        lastWindQueryKey = "";
+        fetchWindForMapCenter(true);
+      }, WIND_POLL_MS);
+
+      // Calm live-only radar: show the latest RainViewer scan, poll for a newer one,
+      // and swap only when a real new frame arrives. No history loop / playhead / opacity pulse.
+      // Radar overlay stays geographically locked (no wind-driven pane translate).
       let radarHost = "https://tilecache.rainviewer.com";
-      let radarFrames = [];
-      let currentFrameIndex = 0;
+      let latestRadarFrame = null;
       let radarOpacity = 0.85;
-      let isPlaying = false;
-      let animRafId = null;
-      let animLastTs = 0;
-      let animBlendProgress = 0;
-      let fadeRafId = null;
-      let layerCache = {};
       let activeRadarLayer = null;
-      let secondaryRadarLayer = null;
+      let outgoingRadarLayer = null;
+      let fadeRafId = null;
       let radarTileLoads = 0;
       let radarTileErrors = 0;
       let lastKnownSignature = "";
       let fetchInFlight = false;
       let isUsingFallbackBootstrap = false;
+      let isRefreshingCloud = false;
+      const LIVE_POLL_MS = 10000;
 
       const timeFormatter = new Intl.DateTimeFormat("he-IL", {
         timeZone: "Asia/Jerusalem",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+      });
+
+      const dateTimeFormatter = new Intl.DateTimeFormat("he-IL", {
+        timeZone: "Asia/Jerusalem",
+        weekday: "short",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
         hour: "2-digit",
         minute: "2-digit",
         hourCycle: "h23"
@@ -1968,15 +2345,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
-        hourCycle: "h23"
-      });
-
-      const dateTimeFormatter = new Intl.DateTimeFormat("he-IL", {
-        timeZone: "Asia/Jerusalem",
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
         hourCycle: "h23"
       });
 
@@ -1994,25 +2362,56 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
       function formatRelativeAgo(unixSec) {
         const diffSec = Math.max(0, Math.floor((Date.now() - unixSec * 1000) / 1000));
-        if (diffSec < 60) return "בדיקה חיה · לפני " + diffSec + " שנ׳";
+        if (diffSec < 60) return "מלפני " + diffSec + " שנ׳";
         const diffMin = Math.floor(diffSec / 60);
         const remSec = diffSec % 60;
         if (diffMin < 60) {
-          return "פריים מלפני " + diffMin + ":" + String(remSec).padStart(2, "0") + " דק׳ · נבדק חי";
+          return "מלפני " + diffMin + ":" + String(remSec).padStart(2, "0") + " דק׳";
         }
         const h = Math.floor(diffMin / 60);
         const m = diffMin % 60;
         const hLabel = h === 1 ? "שעה" : h === 2 ? "שעתיים" : h + " שעות";
-        return "לפני " + hLabel + (m > 0 ? " ו־" + m + " דק׳" : "") + " · נבדק חי";
+        return "לפני " + hLabel + (m > 0 ? " ו־" + m + " דק׳" : "");
       }
 
-      function buildRadarTileUrl(frame) {
-        // High-DPI 512px RainViewer v2 radar tiles with smooth snow/cloud rendering (1_1)
-        return radarHost + frame.path + "/512/{z}/{x}/{y}/2/1_1.png";
-      }
+      const SmoothRadarGridLayer = L.GridLayer.extend({
+        createTile: function (coords, done) {
+          // Leaflet tileSize is 256 CSS px; RainViewer /512/ covers the same lat/lng bounds
+          // at 2× resolution. Draw crisp — no canvas/SVG blur (blur smears storms off true lat/lng).
+          const canvas = document.createElement("canvas");
+          canvas.width = 512;
+          canvas.height = 512;
+          canvas.className = "leaflet-tile";
+
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+
+          const frame = this.options.radarFrame;
+          const url = radarHost + frame.path + "/512/" + coords.z + "/" + coords.x + "/" + coords.y + "/2/1_1.png";
+
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = function () {
+            radarTileLoads++;
+            ctx.clearRect(0, 0, 512, 512);
+            ctx.drawImage(img, 0, 0, 512, 512);
+            done(null, canvas);
+          };
+          img.onerror = function (err) {
+            radarTileErrors++;
+            if (radarTileErrors >= 6 && radarTileLoads === 0) {
+              showToast("חלק מאריחי המכ״ם נחסמו בדפדפן — נסו לרענן או לפתוח שוב מאוחר יותר.", 8000);
+            }
+            done(err, canvas);
+          };
+          img.src = url;
+          return canvas;
+        }
+      });
 
       function createRadarTileLayer(frame) {
-        const layer = L.tileLayer(buildRadarTileUrl(frame), {
+        return new SmoothRadarGridLayer({
           pane: "radarPane",
           tileSize: 256,
           opacity: 0,
@@ -2020,305 +2419,106 @@ svg.leaflet-image-layer.leaflet-interactive path {
           maxZoom: 15,
           updateWhenIdle: false,
           updateWhenZooming: true,
-          keepBuffer: 6
-        });
-
-        layer.on("tileload", function () {
-          radarTileLoads++;
-        });
-
-        layer.on("tileerror", function () {
-          radarTileErrors++;
-          if (radarTileErrors >= 6 && radarTileLoads === 0) {
-            showToast("חלק מאריחי המכ״ם נחסמו בדפדפן — ניתן לעבור ללשונית ״מכ״ם השמ״ט / Windy״.", 8000);
-          }
-        });
-
-        return layer;
-      }
-
-      function ensureAllFramesMounted() {
-        radarFrames.forEach(function (frame) {
-          let layer = layerCache[frame.path];
-          if (!layer) {
-            layer = createRadarTileLayer(frame);
-            layerCache[frame.path] = layer;
-          }
-          if (!map.hasLayer(layer)) {
-            layer.addTo(map);
-          }
+          keepBuffer: 6,
+          radarFrame: frame
         });
       }
 
-      function silenceOtherLayers(keepA, keepB) {
-        Object.keys(layerCache).forEach(function (path) {
-          const lyr = layerCache[path];
-          if (lyr && lyr !== keepA && lyr !== keepB) {
-            lyr.setOpacity(0);
-          }
-        });
+      function updateLiveRadarUI() {
+        // Status chrome removed from the simplified map-only UI; keep hook for radar refresh path.
       }
 
-      function updateTimelineUI(index, fractionalOffset) {
-        if (!radarFrames.length) return;
-        const frame = radarFrames[index];
-        const isLast = index === radarFrames.length - 1;
-        const frac = typeof fractionalOffset === "number" ? fractionalOffset : 0;
-
-        timestampEl.textContent = formatIsraelTime(frame.time) + " · חי " + formatLiveClockNow();
-        relativeTimeEl.textContent = formatRelativeAgo(frame.time);
-
-        if (isUsingFallbackBootstrap) {
-          liveBadgeEl.textContent = "נתוני גיבוי · בדיקה כל שנייה";
-          liveBadgeEl.className = "live-badge warn pulsing";
-        } else if (isLast && !isPlaying) {
-          liveBadgeEl.textContent = "בדיקה חיה · מתעדכן כל שנייה";
-          liveBadgeEl.className = "live-badge pulsing";
-        } else if (isPlaying) {
-          liveBadgeEl.textContent = "ניגון חלק (" + formatIsraelTime(frame.time) + ")";
-          liveBadgeEl.className = "live-badge pulsing";
-        } else {
-          liveBadgeEl.textContent = "היסטוריה (" + formatIsraelTime(frame.time) + ")";
-          liveBadgeEl.className = "live-badge history pulsing";
+      function removeRadarLayer(layer) {
+        if (layer && map.hasLayer(layer)) {
+          map.removeLayer(layer);
         }
-
-        const firstTime = formatIsraelTime(radarFrames[0].time);
-        const lastTime = formatIsraelTime(radarFrames[radarFrames.length - 1].time);
-        rangeLabelEl.textContent = firstTime + " ← " + lastTime + " (שעון ישראל)";
-        frameCounterEl.textContent = (index + 1) + " / " + radarFrames.length;
-
-        const maxVal = Math.max(0, radarFrames.length - 1);
-        scrubberEl.max = String(maxVal);
-        const smoothVal = Math.min(maxVal, index + frac);
-        scrubberEl.value = String(smoothVal.toFixed(2));
       }
 
-      function showFrame(index, immediate) {
-        if (!radarFrames.length) return;
-        const len = radarFrames.length;
-        const safeIndex = ((Math.round(index) % len) + len) % len;
-        currentFrameIndex = safeIndex;
+      function crossfadeToLatest(frame) {
+        const nextLayer = createRadarTileLayer(frame);
+        nextLayer.addTo(map);
+        isRefreshingCloud = true;
+        updateLiveRadarUI();
 
-        ensureAllFramesMounted();
-        const frame = radarFrames[safeIndex];
-        const nextLayer = layerCache[frame.path];
+        let switched = false;
+        function beginSwitch() {
+          if (switched) return;
+          switched = true;
 
-        if (fadeRafId) {
-          cancelAnimationFrame(fadeRafId);
-          fadeRafId = null;
-        }
+          if (!latestRadarFrame || latestRadarFrame.path !== frame.path) {
+            removeRadarLayer(nextLayer);
+            isRefreshingCloud = false;
+            updateLiveRadarUI();
+            return;
+          }
 
-        if (immediate || !activeRadarLayer || activeRadarLayer === nextLayer) {
-          silenceOtherLayers(nextLayer, null);
-          nextLayer.setOpacity(radarOpacity);
-          activeRadarLayer = nextLayer;
-          secondaryRadarLayer = null;
-          updateTimelineUI(safeIndex, 0);
-          return;
-        }
-
-        const prevLayer = activeRadarLayer;
-        secondaryRadarLayer = prevLayer;
-        activeRadarLayer = nextLayer;
-        silenceOtherLayers(nextLayer, prevLayer);
-
-        const startTs = performance.now();
-        const duration = 220;
-
-        function stepFade(now) {
-          const t = Math.min(1, (now - startTs) / duration);
-          const ease = t * (2 - t);
-          nextLayer.setOpacity(radarOpacity * ease);
-          prevLayer.setOpacity(radarOpacity * (1 - ease));
-          if (t < 1) {
-            fadeRafId = requestAnimationFrame(stepFade);
-          } else {
-            prevLayer.setOpacity(0);
-            secondaryRadarLayer = null;
+          if (fadeRafId) {
+            cancelAnimationFrame(fadeRafId);
             fadeRafId = null;
           }
-        }
-        fadeRafId = requestAnimationFrame(stepFade);
-        updateTimelineUI(safeIndex, 0);
-      }
-
-      function stopAnimation() {
-        isPlaying = false;
-        if (animRafId) {
-          cancelAnimationFrame(animRafId);
-          animRafId = null;
-        }
-        animBlendProgress = 0;
-        playBtn.textContent = "⏵";
-        playBtn.setAttribute("aria-label", "נגן אנימציית מכ״ם");
-        showFrame(currentFrameIndex, true);
-      }
-
-      function startAnimation() {
-        if (!radarFrames.length) return;
-        isPlaying = true;
-        ensureAllFramesMounted();
-        playBtn.textContent = "⏸";
-        playBtn.setAttribute("aria-label", "השהה אנימציית מכ״ם");
-        animLastTs = performance.now();
-        animBlendProgress = 0;
-
-        const FRAME_DURATION_MS = 650;
-
-        function stepPlayback(now) {
-          if (!isPlaying) return;
-          const dt = now - animLastTs;
-          animLastTs = now;
-          animBlendProgress += dt / FRAME_DURATION_MS;
-
-          const len = radarFrames.length;
-          if (animBlendProgress >= 1) {
-            const steps = Math.floor(animBlendProgress);
-            currentFrameIndex = (currentFrameIndex + steps) % len;
-            animBlendProgress -= steps;
+          if (outgoingRadarLayer) {
+            removeRadarLayer(outgoingRadarLayer);
+            outgoingRadarLayer = null;
           }
 
-          const nextIndex = (currentFrameIndex + 1) % len;
-          const currFrame = radarFrames[currentFrameIndex];
-          const nextFrame = radarFrames[nextIndex];
-          const currLayer = layerCache[currFrame.path];
-          const nextLayer = layerCache[nextFrame.path];
-
-          silenceOtherLayers(currLayer, nextLayer);
-
-          // Smooth cosine interpolation between consecutive frames
-          const smoothT = 0.5 - 0.5 * Math.cos(animBlendProgress * Math.PI);
-          if (currLayer && nextLayer && currLayer !== nextLayer) {
-            currLayer.setOpacity(radarOpacity * (1 - smoothT));
-            nextLayer.setOpacity(radarOpacity * smoothT);
-            activeRadarLayer = currLayer;
-            secondaryRadarLayer = nextLayer;
-          } else if (currLayer) {
-            currLayer.setOpacity(radarOpacity);
-            activeRadarLayer = currLayer;
-            secondaryRadarLayer = null;
+          // First paint: show the live frame at steady opacity — no pulse.
+          if (!activeRadarLayer) {
+            activeRadarLayer = nextLayer;
+            nextLayer.setOpacity(radarOpacity);
+            isRefreshingCloud = false;
+            updateLiveRadarUI();
+            return;
           }
 
-          updateTimelineUI(
-            currentFrameIndex,
-            currentFrameIndex < len - 1 ? animBlendProgress : 0
-          );
+          // Optional short crossfade only when replacing with a newer real scan.
+          const previousLayer = activeRadarLayer;
+          outgoingRadarLayer = previousLayer;
+          activeRadarLayer = nextLayer;
+          const startTs = performance.now();
+          const duration = 320;
 
-          animRafId = requestAnimationFrame(stepPlayback);
-        }
-
-        animRafId = requestAnimationFrame(stepPlayback);
-      }
-
-      function togglePlay() {
-        if (isPlaying) {
-          stopAnimation();
-        } else {
-          startAnimation();
-        }
-      }
-
-      playBtn.addEventListener("click", togglePlay);
-      prevBtn.addEventListener("click", function () {
-        stopAnimation();
-        showFrame(currentFrameIndex - 1, false);
-      });
-      nextBtn.addEventListener("click", function () {
-        stopAnimation();
-        showFrame(currentFrameIndex + 1, false);
-      });
-
-      scrubberEl.addEventListener("input", function () {
-        if (isPlaying) {
-          isPlaying = false;
-          if (animRafId) {
-            cancelAnimationFrame(animRafId);
-            animRafId = null;
+          function stepFade(now) {
+            const t = Math.min(1, (now - startTs) / duration);
+            const eased = 0.5 - 0.5 * Math.cos(t * Math.PI);
+            nextLayer.setOpacity(radarOpacity * eased);
+            previousLayer.setOpacity(radarOpacity * (1 - eased));
+            if (t < 1) {
+              fadeRafId = requestAnimationFrame(stepFade);
+            } else {
+              removeRadarLayer(previousLayer);
+              outgoingRadarLayer = null;
+              fadeRafId = null;
+              isRefreshingCloud = false;
+              updateLiveRadarUI();
+            }
           }
-          playBtn.textContent = "⏵";
-          playBtn.setAttribute("aria-label", "נגן אנימציית מכ״ם");
+          fadeRafId = requestAnimationFrame(stepFade);
         }
-        const rawVal = Number(scrubberEl.value);
-        const len = radarFrames.length;
-        if (!len) return;
-        const baseIdx = Math.min(len - 1, Math.max(0, Math.floor(rawVal)));
-        const nextIdx = Math.min(len - 1, baseIdx + 1);
-        const frac = rawVal - baseIdx;
 
-        currentFrameIndex = Math.round(rawVal);
-        ensureAllFramesMounted();
-        const layerA = layerCache[radarFrames[baseIdx].path];
-        const layerB = layerCache[radarFrames[nextIdx].path];
-        silenceOtherLayers(layerA, layerB);
-
-        if (layerA && layerB && layerA !== layerB) {
-          layerA.setOpacity(radarOpacity * (1 - frac));
-          layerB.setOpacity(radarOpacity * frac);
-          activeRadarLayer = frac < 0.5 ? layerA : layerB;
-          secondaryRadarLayer = frac < 0.5 ? layerB : layerA;
-        } else if (layerA) {
-          layerA.setOpacity(radarOpacity);
-          activeRadarLayer = layerA;
-          secondaryRadarLayer = null;
-        }
-        updateTimelineUI(currentFrameIndex, frac - (currentFrameIndex - baseIdx));
-      });
-
-      opacitySlider.addEventListener("input", function () {
-        const val = Number(opacitySlider.value);
-        radarOpacity = val / 100;
-        opacityValue.textContent = val + "%";
-        if (!isPlaying && activeRadarLayer) {
-          activeRadarLayer.setOpacity(radarOpacity);
-        }
-      });
-
-      document.addEventListener("keydown", function (ev) {
-        if (ev.target && (ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA")) return;
-        if (ev.code === "Space") {
-          ev.preventDefault();
-          togglePlay();
-        } else if (ev.code === "ArrowRight") {
-          stopAnimation();
-          showFrame(currentFrameIndex - 1, false);
-        } else if (ev.code === "ArrowLeft") {
-          stopAnimation();
-          showFrame(currentFrameIndex + 1, false);
-        }
-      });
+        nextLayer.once("load", beginSwitch);
+        setTimeout(beginSwitch, 2800);
+      }
 
       function applyRadarPayload(data, isFallbackBootstrap) {
         if (!data || !data.radar || !Array.isArray(data.radar.past) || !data.radar.past.length) {
           return false;
         }
         const past = data.radar.past;
-        const nowcast = Array.isArray(data.radar.nowcast) ? data.radar.nowcast : [];
-        const combined = past.concat(nowcast);
-        const newSig =
-          (data.host || "") +
-          "|" +
-          combined.map(function (f) { return f.time + ":" + f.path; }).join(",");
+        const latest = past[past.length - 1];
+        const newSig = (data.host || "") + "|" + latest.time + ":" + latest.path;
 
         isUsingFallbackBootstrap = Boolean(isFallbackBootstrap);
 
-        // If frames are identical, keep current layers untouched for zero-flicker smoothness
-        if (newSig === lastKnownSignature && radarFrames.length > 0) {
-          updateTimelineUI(currentFrameIndex, isPlaying ? animBlendProgress : 0);
+        if (newSig === lastKnownSignature && latestRadarFrame) {
+          updateLiveRadarUI();
           return true;
         }
 
-        const wasAtLatest =
-          !radarFrames.length || currentFrameIndex >= radarFrames.length - 1;
         lastKnownSignature = newSig;
         radarHost = data.host || "https://tilecache.rainviewer.com";
-        radarFrames = combined;
-
-        ensureAllFramesMounted();
-
-        if (!isPlaying) {
-          const targetIdx = wasAtLatest ? past.length - 1 : Math.min(currentFrameIndex, radarFrames.length - 1);
-          showFrame(targetIdx, false);
-        }
+        latestRadarFrame = { time: latest.time, path: latest.path };
+        updateLiveRadarUI();
+        crossfadeToLatest(latestRadarFrame);
         return true;
       }
 
@@ -2333,11 +2533,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
             throw new Error("Empty radar frames");
           }
         } catch (err) {
-          if (!radarFrames.length) {
-            applyRadarPayload(RAIN_BOOTSTRAP, true);
-            if (!isSilentTick) {
-              showToast("מוצגים נתוני גיבוי שמורים — לתצוגה חיה מלאה מומלץ גם לבדוק בלשונית ״מכ״ם השמ״ט / Windy״.", 7000);
-            }
+          // Keep the last live layer mounted on transient failures; never fall back to old history.
+          if (!latestRadarFrame) {
+            isUsingFallbackBootstrap = true;
+            updateLiveRadarUI();
+          }
+          if (!isSilentTick) {
+            showToast("לא ניתן לקבל כרגע סריקה חיה — ננסה שוב אוטומטית בעוד כמה שניות.", 7000);
           }
         } finally {
           fetchInFlight = false;
@@ -2404,15 +2606,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
         });
       }
 
-      // Start everything + 1-second live check loop
+      // Start everything: poll for a newer RainViewer scan (~10s). Swap only on a real new frame.
       fetchRainViewerData(false);
       loadImsImage(10);
       setInterval(function () {
-        if (radarFrames.length && !isPlaying) {
-          updateTimelineUI(currentFrameIndex, 0);
-        }
         fetchRainViewerData(true);
-      }, 1000);
+      }, LIVE_POLL_MS);
       setInterval(function () { loadImsImage(10); }, REFRESH_INTERVAL_MS);
     })();
   </script>
